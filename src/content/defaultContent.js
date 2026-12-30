@@ -5,7 +5,6 @@ const DATA = {"schemaVersion":1,"meta":{"title":"昨日的明天","titleEn":"YES
 for (const section of Object.values(DATA)) {
   if (section && Array.isArray(section.videos)) {
     for (const video of section.videos) {
-      video.stills = [];
       if (video.id === "live-action") video.poster = "";
     }
   }
