@@ -1,0 +1,218 @@
+
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0c0a">
+  <meta name="description" content="1999 年 12 月 31 日">
+  <title>昨日的明天</title>
+  <script>window.__ROOM_STATIC__ = true;</script>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="assets/photos/home-01.jpg">
+  <link rel="stylesheet" href="styles.css">
+  <style id="github-ready-static-fixes">
+    /* Public static build: backend-only guestbook UI is not deployed. */
+    #btn-guestbook, .profile-message-wrap { display: none !important; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.module.js",
+      "three/addons/": "./vendor/three/addons/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app" data-mode="loading" data-vhs="on">
+    <canvas id="scene-canvas" role="img" aria-label="1999 年除夕夜的一间中国客厅。拖动可环视、点击旧物可进入内容；也可以用 Tab 聚焦“旧物”清单后用键盘访问。"></canvas>
+    <div class="fx fx-grain" aria-hidden="true"></div>
+    <div class="fx fx-scanlines" aria-hidden="true"></div>
+    <div class="fx fx-vignette" aria-hidden="true"></div>
+
+    <header class="site-header">
+      <a class="brand" href="./" aria-label="昨日的明天 · 回到客厅">
+        <span class="brand-cn">昨日的明天</span>
+        <span class="brand-en">YESTERDAY'S TOMORROW</span>
+      </a>
+      <div class="clock-block" aria-label="虚拟时间">
+        <span class="clock-main"><span id="clock-date">1999.12.31</span><span class="clock-sep">·</span><span id="clock-time">23:58:20</span></span>
+        <span class="clock-count" id="eve-count">距 2000 年 00:01:40</span>
+      </div>
+      <nav class="top-actions" aria-label="站点工具">
+        <button id="btn-objects" class="top-action" type="button" aria-haspopup="dialog">
+          <span class="top-glyph" aria-hidden="true">◎</span><span>旧物</span><span class="top-count" id="object-count">10</span>
+        </button>
+        <button id="btn-guestbook" class="top-action" type="button" aria-haspopup="dialog" aria-controls="guestbook-layer">
+          <span class="top-glyph" aria-hidden="true">✉</span><span>留言</span>
+        </button>
+        <button id="btn-sound" class="top-action" type="button" aria-haspopup="dialog" aria-controls="sound-panel">
+          <span class="top-glyph" aria-hidden="true">♪</span><span id="sound-label">静音</span>
+        </button>
+      </nav>
+    </header>
+
+    <div id="hover-hint" class="hover-hint" aria-hidden="true">
+      <span class="hover-label"></span>
+      <span class="hover-desc"></span>
+    </div>
+
+    <footer class="site-footer">
+      <div class="move-controls" role="group" aria-label="有限的视角移动">
+        <button type="button" class="pad-button" id="btn-move-left" aria-label="视角向左移动" title="向左移动（A）">←</button>
+        <button type="button" class="pad-button" id="btn-move-right" aria-label="视角向右移动" title="向右移动（D）">→</button>
+        <button type="button" class="pad-button" id="btn-zoom-out" aria-label="镜头稍远" title="镜头稍远">−</button>
+        <button type="button" class="pad-button" id="btn-zoom-in" aria-label="镜头推近" title="镜头推近">＋</button>
+        <button type="button" class="pad-button pad-button--text" id="btn-reset" title="回到初始视角">复位</button>
+      </div>
+      <p class="gesture-hint" id="gesture-hint">拖动环视<span>·</span>滚轮推近<span>·</span>点击一件旧物</p>
+    </footer>
+
+    <div id="window-dock" class="window-dock" aria-hidden="true">
+      <div class="window-dock-copy">
+        <span class="window-dock-kicker">THE FOGGED WINDOW</span>
+        <strong>按住玻璃，擦开一小块雾</strong>
+        <span class="window-dock-hint">单指/鼠标拖动擦雾 · 右键或 Shift 拖动换个角度</span>
+      </div>
+      <div class="window-dock-actions">
+        <button type="button" id="btn-refog-now" class="ghost-button">重新起雾</button>
+        <button type="button" id="btn-refog-toggle" class="ghost-button" aria-pressed="true">慢慢再起雾：开</button>
+        <button type="button" id="btn-window-back" class="solid-button">← 回到房间 <kbd>Esc</kbd></button>
+      </div>
+    </div>
+
+    <div id="content-layer" class="content-layer" aria-hidden="true"></div>
+
+    <div id="index-layer" class="index-layer" hidden aria-hidden="true">
+      <div class="index-scrim" data-index-close></div>
+      <section class="index-panel" role="dialog" aria-modal="true" aria-labelledby="index-title" tabindex="-1">
+        <div class="index-head">
+          <div>
+            <span class="kicker">THINGS TO TOUCH</span>
+            <h2 id="index-title">这间屋子里，可以碰的东西</h2>
+          </div>
+          <button type="button" class="icon-button" id="btn-index-close" aria-label="关闭旧物清单">×</button>
+        </div>
+        <p class="index-intro">不用找小物件。从这里进入，和直接点击场景里的东西是一样的。</p>
+        <div id="index-list" class="index-list"></div>
+        <p class="index-foot">键盘：按 <kbd>Esc</kbd> 关闭 · 场景里用 Tab 与 Enter 也可以访问</p>
+      </section>
+    </div>
+
+    <div id="device-layer" class="device-layer" hidden>
+      <section id="sound-panel" class="device-panel sound-panel" role="dialog" aria-labelledby="sound-title" aria-hidden="true">
+        <div class="device-head">
+          <div>
+            <span class="kicker">SOUND · 客厅的声音</span>
+            <h2 id="sound-title">录音机</h2>
+          </div>
+          <button type="button" class="icon-button" id="btn-sound-close" aria-label="关闭声音面板">×</button>
+        </div>
+        <div class="audio-master">
+          <button type="button" id="audio-enable" class="solid-button">开启声音</button>
+          <button type="button" id="audio-pause" class="ghost-button" disabled>暂停</button>
+          <label class="range-field range-field--master">
+            <span>总音量 <output id="audio-master-value">62</output></span>
+            <input type="range" id="audio-master" min="0" max="100" step="1" value="62" aria-label="总音量">
+          </label>
+        </div>
+        <div id="audio-channels" class="channel-list"></div>
+        <p class="device-note" id="audio-note">进入客厅会尝试自动播放已启用的环境音轨；若浏览器拦截，点一次「开启声音」即可统一启动。每条音轨独立开关、调音量与触发方式。</p>
+      </section>
+
+      <section id="lamp-panel" class="device-panel lamp-panel" role="dialog" aria-labelledby="lamp-title" aria-hidden="true">
+        <div class="device-head">
+          <div>
+            <span class="kicker">DESK LAMP · 灯光</span>
+            <h2 id="lamp-title">台灯</h2>
+          </div>
+          <button type="button" class="icon-button" id="btn-lamp-close" aria-label="关闭台灯面板">×</button>
+        </div>
+        <div class="lamp-row">
+          <button type="button" id="lamp-switch" class="solid-button" aria-pressed="true">台灯：开</button>
+          <label class="range-field">
+            <span>亮度 <output id="lamp-value">82</output></span>
+            <input type="range" id="lamp-brightness" min="0" max="150" step="1" value="82" aria-label="台灯亮度">
+          </label>
+        </div>
+        <p class="device-note">台灯只照亮沙发角落的桌面。关掉它，窗外的烟花会显得更亮一点。</p>
+      </section>
+    </div>
+
+    <button id="sound-gate" class="sound-gate" type="button" hidden>
+      <span class="sound-gate-icon" aria-hidden="true">♪</span>
+      <span class="sound-gate-copy"><strong>开启声音</strong><small>开启客厅的环境音</small></span>
+    </button>
+
+    <div id="guestbook-layer" class="guestbook-layer" hidden aria-hidden="true">
+      <div class="guestbook-scrim" data-guestbook-close></div>
+      <section class="guestbook-panel" role="dialog" aria-modal="true" aria-labelledby="guestbook-title" tabindex="-1">
+        <div class="guestbook-head">
+          <div>
+            <span class="kicker">LEAVE A NOTE · 留言</span>
+            <h2 id="guestbook-title">给这间客厅留一句话</h2>
+          </div>
+          <button type="button" class="icon-button" id="btn-guestbook-close" aria-label="关闭留言">×</button>
+        </div>
+        <p class="guestbook-intro">留言会保存在这台服务器上。它不会出现在页面里，只有客厅主人登录管理后台后才能读到。</p>
+        <form id="guestbook-form" class="guestbook-form">
+          <div class="guestbook-row">
+            <label class="guestbook-field">
+              <span>称呼 <em>可选</em></span>
+              <input id="guestbook-name" name="name" type="text" maxlength="40" autocomplete="name" placeholder="怎么称呼你">
+            </label>
+            <label class="guestbook-field">
+              <span>联系方式 <em>可选，不公开</em></span>
+              <input id="guestbook-contact" name="contact" type="text" maxlength="100" autocomplete="email" placeholder="邮箱或别的联系方式">
+            </label>
+          </div>
+          <label class="guestbook-field">
+            <span class="guestbook-label-line">留言 <em><b id="guestbook-count">0</b> / 1000</em></span>
+            <textarea id="guestbook-message" name="message" maxlength="1000" required rows="5" placeholder="你想对这间 1999 年的客厅说什么？"></textarea>
+          </label>
+          <label class="guestbook-honey" aria-hidden="true">网站 <input id="guestbook-website" name="website" type="text" tabindex="-1" autocomplete="off"></label>
+          <div class="guestbook-actions">
+            <span class="guestbook-status" id="guestbook-status" role="status" aria-live="polite"></span>
+            <button type="submit" class="solid-button" id="guestbook-submit">送出留言 →</button>
+          </div>
+        </form>
+        <p class="guestbook-note">留言不公开展示，也不会生成公开页面。请不要在这里发送密码等敏感信息；这只是给客厅主人的一张小便条。</p>
+      </section>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <div id="loading" class="loading" role="status" aria-live="polite">
+      <div id="intro-layer" class="intro-layer" aria-hidden="true">
+        <canvas id="intro-canvas"></canvas>
+        <div class="intro-vignette"></div>
+        <div class="intro-flash" id="intro-flash"></div>
+      </div>
+      <div class="loading-inner">
+        <h1 id="loading-title">昨日的明天</h1>
+        <div class="loading-bar"><span id="loading-fill"></span></div>
+        <p class="loading-status" id="loading-status">正在进入…</p>
+      </div>
+      <button id="btn-skip-intro" class="skip-intro" type="button" hidden>跳过开场</button>
+    </div>
+
+    <noscript>
+      <div class="noscript">这个客厅需要启用 JavaScript 和 WebGL 才能进入。请在浏览器设置中允许 JavaScript 后重新打开。</div>
+    </noscript>
+  </div>
+  <script>
+    // Directly opening this file gives the browser a file:// URL, where ES modules
+    // and the 3D assets are blocked. Show a usable instruction instead of hanging on loading.
+    if (location.protocol === "file:") {
+      var loadingStatus = document.getElementById("loading-status");
+      loadingStatus.style.cssText = "font-size:13px!important;letter-spacing:.04em!important;color:#e8c28a!important;max-width:72vw;margin:0 auto;line-height:1.9";
+      loadingStatus.innerHTML = '不能直接双击 index.html 打开（浏览器会拦截 file:// 中的 ES 模块）。<br>请回到文件夹双击 <b>启动客厅.bat</b>，或运行 <code>python -m http.server 5173 --bind 127.0.0.1</code>。<br><a href="http://127.0.0.1:5173/" style="color:#f1d19d;text-decoration:underline">如果本地服务器已经启动，点这里进入客厅 →</a>';
+      document.getElementById("loading-fill").style.width = "100%";
+      var sub = document.querySelector(".loading-inner > p");
+      if (sub) sub.textContent = "这个 3D 客厅需要通过本地网页服务器访问。";
+    }
+  </script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

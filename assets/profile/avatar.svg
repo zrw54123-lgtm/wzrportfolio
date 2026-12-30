@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+<defs>
+  <radialGradient id="g" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#c79a6d"/><stop offset=".52" stop-color="#8b5d45"/><stop offset="1" stop-color="#2b2522"/></radialGradient>
+  <filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 .14"/></feComponentTransfer></filter>
+  <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f4dfba" stop-opacity=".14"/><stop offset="1" stop-color="#0e0c0a" stop-opacity=".28"/></linearGradient>
+</defs>
+<rect width="600" height="600" fill="url(#g)"/>
+<rect width="600" height="600" filter="url(#n)" opacity=".55"/>
+<circle cx="300" cy="292" r="202" fill="none" stroke="#ebd4ab" stroke-opacity=".54" stroke-width="1.5"/>
+<circle cx="300" cy="292" r="188" fill="none" stroke="#ebd4ab" stroke-opacity=".18" stroke-width="1"/>
+<text x="300" y="336" text-anchor="middle" font-family="KaiTi, STKaiti, FangSong, serif" font-size="196" font-weight="700" fill="#f3e2c4">默</text>
+<text x="300" y="426" text-anchor="middle" font-family="Consolas, monospace" font-size="17" letter-spacing="7" fill="#f3e2c4" opacity=".72">LIN MO / 1999</text>
+<rect width="600" height="600" fill="url(#s)"/>
+</svg>
