@@ -25,6 +25,17 @@
   </script>
 </head>
 <body>
+  <aside id="landscape-tip" role="status">
+    <span>建议横屏观看，获得完整的客厅体验。</span>
+    <button type="button" onclick="document.getElementById('landscape-tip').remove()">知道了</button>
+  </aside>
+  <style>
+    #landscape-tip { display:none; }
+    @media (max-width: 900px) and (orientation: portrait) and (pointer: coarse) {
+      #landscape-tip { display:flex; align-items:center; justify-content:space-between; gap:12px; position:fixed; z-index:9999; top:max(12px, env(safe-area-inset-top)); left:12px; right:12px; padding:12px 15px; border:1px solid #a58a6555; border-radius:12px; background:#29221bf2; color:#f0dfc3; font:14px/1.5 system-ui,sans-serif; box-shadow:0 6px 24px #0005; }
+      #landscape-tip button { flex:none; border:1px solid #a58a6588; border-radius:7px; background:#594632; color:inherit; padding:6px 10px; }
+    }
+  </style>
   <div id="app" data-mode="loading" data-vhs="on">
     <canvas id="scene-canvas" role="img" aria-label="1999 年除夕夜的一间中国客厅。拖动可环视、点击旧物可进入内容；也可以用 Tab 聚焦“旧物”清单后用键盘访问。"></canvas>
     <div class="fx fx-grain" aria-hidden="true"></div>
